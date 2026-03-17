@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wochentag-Trainer</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; background: #f0f2f5; padding: 20px; }
+        .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); max-width: 400px; width: 100%; text-align: center; }
+        h1 { color: #1a73e8; font-size: 1.5rem; }
+        .date-display { font-size: 2rem; font-weight: bold; margin: 20px 0; color: #202124; }
+        button { background: #1a73e8; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 1rem; margin: 5px; }
+        button:hover { background: #1557b0; }
+        .solution { margin-top: 20px; padding: 15px; background: #e8f0fe; border-radius: 8px; display: none; text-align: left; font-size: 0.9rem; }
+        .codes-table { font-size: 0.75rem; margin-top: 20px; color: #5f6368; border-top: 1px solid #ddd; padding-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>📅 Wochentag-Trainer</h1>
+    <p>Berechne den Wochentag für:</p>
+    <div class="date-display" id="target-date">--.--.----</div>
+    
+    <button onclick="generateDate()">Neues Datum</button>
+    <button onclick="toggleSolution()" style="background: #34a853;">Lösung zeigen</button>
+
+    <div id="solution-box" class="solution">
+        <strong>Ergebnis: <span id="res-weekday" style="color: #d93025;"></span></strong><br><br>
+        <small id="res-calc"></small>
+    </div>
+
+    <div class="codes-table">
+        <p><strong>Monatscodes:</strong><br>
+        Jan: 0 | Feb: 3 | Mär: 3 | Apr: 6 | Mai: 1 | Jun: 4<br>
+        Jul: 6 | Aug: 2 | Sep: 5 | Okt: 0 | Nov: 3 | Dez: 5</p>
+        <p><i>Tipp: Bei Jan/Feb im Schaltjahr -1 rechnen!</i></p>
+    </div>
+</div>
+
+<script>
+    const months = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+    const weekdays = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+    const monthCodes = [0, 3, 3, 6, 1, 4, 6, 2, 5, 0, 3, 5];
+
+    let currentDate = {};
+
+    function isLeapYear(year) {
+        return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+    }
+
+    function generateDate() {
+        document.getElementById('solution-box').style.display = 'none';
+        const year = Math.floor(Math.random() * (2099 - 2000 + 1)) + 2000;
+        const month = Math.floor(Math.random() * 12);
+        
+        // Days per month (index 0 = January, etc.)
+        const daysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+        
+        // Adjust February for leap years
+        if (isLeapYear(year)) {
+            daysInMonth[1] = 29;
+        }
+        
+        const day = Math.floor(Math.random() * daysInMonth[month]) + 1;
+        
+        currentDate = { d: day, m: month, y: year };
+        document.getElementById('target-date').innerText = `${day}. ${months[month]} ${year}`;
+        calculate();
+    }
+
+    function calculate() {
+        const { d, m, y } = currentDate;
+        const yy = y % 100;
+        const sj = Math.floor(yy / 4);
+        const jh = 6; // Für 2000er
+        const mc = monthCodes[m];
+        
+        let sum = d + mc + yy + sj + jh;
+        let correction = 0;
+        if (isLeapYear(y) && m < 2) {
+            correction = -1;
+            sum -= 1;
+        }
+
+        const resultIndex = (sum % 7 + 7) % 7;
+        
+        document.getElementById('res-weekday').innerText = weekdays[resultIndex];
+        document.getElementById('res-calc').innerHTML = `
+            Tag: ${d}<br>
+            Monatscode: ${mc}<br>
+            Jahr (${yy}): ${yy}<br>
+            Schaltjahre (${yy}/4): ${sj}<br>
+            Jh-Code: ${jh}<br>
+            ${correction !== 0 ? 'Schaltjahr-Korrektur: -1<br>' : ''}
+            <b>Summe: ${sum} &rarr; Modulo 7 = ${resultIndex}</b>
+        `;
+    }
+
+    function toggleSolution() {
+        const box = document.getElementById('solution-box');
+        box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    // Start
+    generateDate();
+</script>
+
+</body>
+</html>
